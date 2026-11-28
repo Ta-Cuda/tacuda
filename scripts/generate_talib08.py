@@ -111,7 +111,10 @@ def render():
         code = re.sub(r'\b(?:TA_Malloc|malloc)\s*\(', 'arena.allocate(', code)
         code = re.sub(r'\b(?:TA_Free|free)\s*\(', 'arena.release(', code)
         code = '\n'.join(line.rstrip() for line in code.splitlines() if line.strip())
-        adapted.append('static TA08_HD ' + code)
+        # TA08_FN carries no `inline`: every formula has a prototype and a
+        # definition, and GCC warns twice per function when both declarations
+        # combine `inline` with the noinline attribute.
+        adapted.append('static TA08_FN ' + code)
     prototypes = [x[:x.index('{')].rstrip() + ';' for x in adapted]
     first = next(iter(sorted(VENDOR.glob('ta_*.c')))).read_text()
     license_header = first[:first.index('*/')+2]

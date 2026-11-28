@@ -172,8 +172,6 @@ struct WMAKernelConfig {
     int blockSize = 256;
     int smallWindowThreshold = 64;
     int warpWindowThreshold = 256;
-    int gridStrideFactor = 4;
-    int maxGridSize = 65535;
     int maxSharedBytes = 48 * 1024;
     int prefixPreferThreshold = 96; // prefer prefix for >= threshold
     bool preferPrefixForLarge = true;
@@ -192,7 +190,6 @@ static WMAKernelConfig cfg = []() {
     c.blockSize = gcfg.wma.blockSize;
     c.smallWindowThreshold = gcfg.wma.smallWindowThreshold;
     c.warpWindowThreshold = gcfg.wma.warpWindowThreshold;
-    c.gridStrideFactor = gcfg.wma.gridStrideFactor;
     if (gcfg.wma.maxSharedBytes > 0) c.maxSharedBytes = gcfg.wma.maxSharedBytes;
     c.preferPrefixForLarge = gcfg.wma.preferPrefixForLarge;
     c.enableWarp = gcfg.wma.enableWarp;

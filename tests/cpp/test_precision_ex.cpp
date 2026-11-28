@@ -18,6 +18,7 @@
 
 #include <cmath>
 #include <cstring>
+#include <iterator>
 #include <limits>
 #include <random>
 #include <string>
@@ -312,6 +313,28 @@ TEST(PrecisionEx, RsiShortSeriesIsAllNan) {
     }
     const std::vector<double> justEnough = rsi_ex(pair, rising(15), 14);
     EXPECT_FALSE(std::isnan(justEnough[14])) << pair.name;
+  }
+}
+
+TEST(PrecisionEx, MovingAverageWarmupEndsAtTheFirstFullWindow) {
+  const int period = 5;
+  std::vector<Pair> pairs(std::begin(kGenericPairs), std::end(kGenericPairs));
+  pairs.push_back({CT_DTYPE_F32, CT_DTYPE_F32, "f32/f32"});
+  for (const Pair &pair : pairs) {
+    SCOPED_TRACE(pair.name);
+    for (int size = 1; size <= period; ++size) {
+      SCOPED_TRACE(size);
+      const Stored in = Stored::of(pair.storage, rising(size));
+      for (auto calculate : {ct_sma_ex, ct_ema_ex}) {
+        SCOPED_TRACE(calculate == ct_sma_ex ? "SMA" : "EMA");
+        Stored out = in;
+        ASSERT_EQ(calculate(in.data(), out.data(), size, period, pair.storage, pair.compute, nullptr),
+                  CT_STATUS_SUCCESS);
+        const auto values = out.values();
+        for (int i = 0; i < size && i < period - 1; ++i) EXPECT_TRUE(std::isnan(values[i])) << i;
+        if (size == period) EXPECT_EQ(values.back(), 3.0);
+      }
+    }
   }
 }
 

@@ -307,15 +307,12 @@ void mamaManySeriesKernel(const float* __restrict__ input,
 }
 
 // env-config (kept for backward compatibility)
-enum class MAMAAlgo { Auto = 0, Sequential = 1, Batch = 2 };
-struct MAMAConfig { MAMAAlgo algo = MAMAAlgo::Auto; int batchCount = 1; int seriesLength = 0; };
+struct MAMAConfig { int batchCount = 1; int seriesLength = 0; };
 
 static MAMAConfig getMAMAConfig() {
     static MAMAConfig cfg = []() {
         auto& gcfg = tacuda::Config::instance();
         MAMAConfig c;
-        int v = gcfg.mama.algo;
-        if (v >= 0 && v <= 2) c.algo = static_cast<MAMAAlgo>(v);
         c.batchCount   = gcfg.batch.count;
         c.seriesLength = gcfg.batch.seriesLen;
         return c;

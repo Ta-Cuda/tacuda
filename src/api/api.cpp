@@ -85,8 +85,6 @@
 #include <indicators/LongLeggedDoji.h>
 #include <indicators/LongLine.h>
 #include <indicators/MA.h>
-#include <indicators/MAVP.h>
-#include <indicators/MACD.h>
 #include <indicators/MACDEXT.h>
 #include <indicators/MACDFIX.h>
 #include <indicators/MAMA.h>

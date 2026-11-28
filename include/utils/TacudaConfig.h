@@ -22,65 +22,23 @@
  *
  *   // Or load from environment (called once at first access):
  *   // TACUDA_BATCH_COUNT=4 TACUDA_SERIES_LEN=1024 ./myapp
+ *
+ * Every field is read by an indicator. A setting that no kernel reads is
+ * removed, not kept as a placeholder: a variable that is parsed and then
+ * ignored looks like a working knob.
  */
-
-#include <cstddef>
 
 namespace tacuda {
 
-enum class PrecisionDType {
-    F16 = 0,
-    F32 = 1,
-    F64 = 2,
-};
-
 struct Config {
     // ========================================================================
-    // Global defaults
-    // ========================================================================
-    int defaultBlockSize = 256;
-
-    // ========================================================================
-    // Batch processing (shared by RSI, MACD, ATR, NATR, BBANDS, Stochastic, MAMA)
+    // Batch processing (shared by RSI, ATR, NATR, BBANDS, MAMA)
     // ========================================================================
     struct Batch {
         int count = 1;
-        int seriesLen = 0;      // 0 = auto (size / count)
-        bool timeMajor = false;
+        int seriesLen = 0;      // RSI/BBANDS infer size/count; ATR/NATR/MAMA need an explicit row length
+        bool timeMajor = false; // RSI and BBANDS only
     } batch;
-
-    // ========================================================================
-    // Algorithm selection thresholds
-    // ========================================================================
-    struct Thresholds {
-        int sequentialLimit = 10000;    // Below this: may use simpler path
-        int warpLimit = 100000;         // Warp-optimized kernel threshold
-        int prefixSumLimit = 96;        // SMA prefix-sum threshold
-    } thresholds;
-
-    // ========================================================================
-    // Feature flags
-    // ========================================================================
-    struct Features {
-        bool preferPrefixSum = true;
-        bool enableWarpKernels = true;
-        bool useFusedStochastic = true;
-    } features;
-
-    // ========================================================================
-    // Precision policy (runtime selection)
-    // ========================================================================
-    struct Precision {
-        PrecisionDType storageDType = PrecisionDType::F32;
-        PrecisionDType computeDType = PrecisionDType::F32;
-    } precision;
-
-    // ========================================================================
-    // Pool settings
-    // ========================================================================
-    struct Pool {
-        size_t maxCacheBytes = static_cast<size_t>(-1); // SIZE_MAX
-    } pool;
 
     // ========================================================================
     // SMA-specific (advanced tuning)
@@ -103,7 +61,6 @@ struct Config {
         int blockSize = 256;
         int smallWindowThreshold = 32;
         int warpWindowThreshold = 96;
-        int gridStrideFactor = 4;
         int maxSharedBytes = 0;
         bool preferPrefixForLarge = true;
         bool enableWarp = true;
@@ -116,36 +73,7 @@ struct Config {
     // ========================================================================
     struct EMA {
         int blockSize = 256;
-        int sequentialThreshold = 10000;
-        int warpThreshold = 100000;
-        int algo = 0;   // 0=Auto, 3=ParallelScan (always used now)
     } ema;
-
-    // ========================================================================
-    // KAMA-specific
-    // ========================================================================
-    struct KAMA {
-        int sequentialThreshold = 2048;
-        int warpThreshold = 4096;
-    } kama;
-
-    // ========================================================================
-    // T3-specific
-    // ========================================================================
-    struct T3 {
-        int blockSize = 256;
-        int sequentialThreshold = 50000;
-        int algo = 0;   // 0=Auto, 2=EmaHybrid (always used now)
-    } t3;
-
-    // ========================================================================
-    // MAMA-specific
-    // ========================================================================
-    struct MAMA {
-        int algo = 0;            // 0=Sequential, 1=Batched
-        int batchCount = 1;
-        int seriesLength = 0;
-    } mama;
 
     // ========================================================================
     // Singleton access

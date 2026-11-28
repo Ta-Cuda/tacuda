@@ -7,7 +7,9 @@
 // (Indicator classes like tacuda::SMA are internal — since the DLL exports
 // just the C ABI + Context, linking against them from an executable is not
 // supported.)
+#include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <iostream>
 #include <vector>
 
@@ -23,9 +25,21 @@ void check(ctStatus_t st, const char* what) {
     }
 }
 
-void print_head(const char* name, const std::vector<float>& v) {
-    std::cout << name << "[0..4]: ";
-    for (int i = 0; i < 5; ++i) std::cout << v[static_cast<size_t>(i)] << (i < 4 ? ", " : "\n");
+// Outputs keep the length and alignment of the input (the TA-Lib Python
+// convention): bars inside the warm-up period are NaN. The first five
+// elements of these indicators are therefore all NaN, so print where the
+// computed values start, a few values from there, and the last one.
+void print_values(const char* name, const std::vector<float>& v) {
+    const size_t first = static_cast<size_t>(
+        std::find_if(v.begin(), v.end(), [](float x) { return !std::isnan(x); }) - v.begin());
+    if (first == v.size()) {
+        std::cout << name << ": no computed values (input shorter than the warm-up)\n";
+        return;
+    }
+    const size_t end = std::min(v.size(), first + 5);
+    std::cout << name << ": first computed value at index " << first << ": ";
+    for (size_t i = first; i < end; ++i) std::cout << v[i] << (i + 1 < end ? ", " : "");
+    std::cout << " ... last [" << v.size() - 1 << "]: " << v.back() << "\n";
 }
 }  // namespace
 
@@ -38,16 +52,17 @@ int main() {
         in[static_cast<size_t>(i)] = std::sin(0.01f * i) + 0.5f * std::cos(0.03f * i);
 
     std::vector<float> out(N, 0.0f);
+    std::cout << N << " input bars; indices before the first computed value are NaN (warm-up)\n";
 
     // Host API: one call per indicator.
     check(ct_sma(in.data(), out.data(), N, 14), "ct_sma");
-    print_head("SMA", out);
+    print_values("SMA(14)", out);
 
     check(ct_momentum(in.data(), out.data(), N, 10), "ct_momentum");
-    print_head("Momentum", out);
+    print_values("Momentum(10)", out);
 
     check(ct_macd_line(in.data(), out.data(), N, 12, 26), "ct_macd_line");
-    print_head("MACD line", out);
+    print_values("MACD line(12,26)", out);
 
     // Device API: zero-copy pipeline on GPU buffers.
     float* dIn = ct_device_alloc(N);
@@ -60,7 +75,7 @@ int main() {
     check(ct_rsi_d(dIn, dOut, N, 14, nullptr), "ct_rsi_d");
     check(ct_device_download(out.data(), dOut, N, nullptr), "ct_device_download");
     check(ct_device_sync(nullptr), "ct_device_sync");
-    print_head("RSI (device)", out);
+    print_values("RSI(14), device API", out);
 
     ct_device_free(dIn);
     ct_device_free(dOut);

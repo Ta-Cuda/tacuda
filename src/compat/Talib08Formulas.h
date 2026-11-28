@@ -13,10 +13,16 @@
 #include <cfloat>
 #include "../../third_party/ta_lib_0_8_3/ta_defs.h"
 
+// TA08_HD marks helpers declared once in this header. TA08_FN marks the
+// generated static formulas, which are declared twice (prototype, then
+// definition): GCC warns on each such declaration that combines `inline`
+// with the noinline attribute, so TA08_FN leaves `inline` out.
 #ifdef __CUDACC__
 #define TA08_HD __host__ __device__ __noinline__ inline
+#define TA08_FN __host__ __device__ __noinline__
 #else
 #define TA08_HD inline
+#define TA08_FN inline
 #endif
 
 namespace tacuda { namespace talib08 { namespace ref {
@@ -88,7 +94,16 @@ TA08_HD void* memmove(void* dst, const void* src, size_t bytes) {
 #define TA_UNROLL(n)
 #define TA_GLOBALS_UNSTABLE_OFFSET(...) 0u
 #define TA_GLOBALS_UNSTABLE(...) 0u
+// The pinned TA-Lib sources keep a few locals that are set but never read.
+// The formulas stay verbatim, so silence that one nvcc diagnostic here only.
+#ifdef __CUDACC__
+#pragma nv_diagnostic push
+#pragma nv_diag_suppress 550
+#endif
 #include "talib08_formulas.inc"
+#ifdef __CUDACC__
+#pragma nv_diagnostic pop
+#endif
 #undef TA_INTERNAL_ERROR
 #undef TA_IS_FINITE
 #undef TA_EPSILON
@@ -102,3 +117,4 @@ TA08_HD void* memmove(void* dst, const void* src, size_t bytes) {
 #undef TA_GLOBALS_UNSTABLE
 }}}
 #undef TA08_HD
+#undef TA08_FN

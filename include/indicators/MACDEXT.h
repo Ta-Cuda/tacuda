@@ -13,12 +13,6 @@ namespace tacuda {
 class MACDEXT : public Indicator {
 public:
     MACDEXT(int fastPeriod, int slowPeriod, int signalPeriod, MAType type);
-    /**
-     * @brief TA-Lib MACDEXT: independent MA type per line. Like TA-Lib, the
-     *        fast/slow pairs are swapped when fastPeriod > slowPeriod.
-     */
-    MACDEXT(int fastPeriod, MAType fastType, int slowPeriod, MAType slowType,
-            int signalPeriod, MAType signalType);
     void calculate(const float* input, float* output, int size, cudaStream_t stream) noexcept(false) override;
     void calculate(const float* input, float* macd, float* signal, float* hist,
                    int size, cudaStream_t stream = 0) noexcept(false);

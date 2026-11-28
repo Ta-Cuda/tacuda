@@ -6,7 +6,6 @@
 #include <indicators/KAMA.h>
 #include <utils/CudaUtils.h>
 #include <utils/DeviceBufferPool.h>
-#include <utils/TacudaConfig.h>
 #include <utils/AffineScan.cuh>
 #include <utils/LeadingNaN.cuh>
 #include <thrust/device_ptr.h>
@@ -20,18 +19,9 @@
 
 namespace {
 
-struct KAMAKernelConfig {
-  int blockSize = 256;
-  int sequentialThreshold = 2048;
-  int warpThreshold = 4096;
-};
-static KAMAKernelConfig cfg = []() {
-  auto& gcfg = tacuda::Config::instance();
-  KAMAKernelConfig c;
-  c.sequentialThreshold = gcfg.kama.sequentialThreshold;
-  c.warpThreshold = gcfg.kama.warpThreshold;
-  return c;
-}();
+// Threads per block of the segmented scan, and so the longest tail the
+// single-block path can scan.
+constexpr int kScanBlockSize = 256;
 
 struct AbsDiffFunctor {
   const float* data;
@@ -200,9 +190,9 @@ void KAMA::calculate(const float *input, float *output,
   // Small tails: single-block scan without thrust. Correct only when the
   // whole tail fits into one block — kamaBlockScanKernel<<<1, blockSize>>>
   // scans exactly blockSize elements. (A larger threshold used to leave
-  // every element past blockSize unscanned: garbage output for sizes in
-  // (blockSize, warpThreshold].)
-  if (tailLen <= cfg.blockSize) {
+  // every element past blockSize unscanned: garbage output for tails
+  // between the two.)
+  if (tailLen <= kScanBlockSize) {
     auto scBuf = acquireDeviceBufferAsync<float>(size, stream);
     kamaComputeScKernel<<<defaultGrid(size), defaultBlock(), 0, stream>>>(input, absPrefix.get(), scBuf.get(), period, size, fastSC, slowSC, first.get());
     CUDA_CHECK(cudaGetLastError());
@@ -211,7 +201,7 @@ void KAMA::calculate(const float *input, float *output,
     kamaBuildPairsFromScKernel<<<defaultGrid(tailLen), defaultBlock(), 0, stream>>>(input, scBuf.get(), pairs.get(), period, size, first.get());
     CUDA_CHECK(cudaGetLastError());
 
-    int blockSize = cfg.blockSize;
+    int blockSize = kScanBlockSize;
     int gridSize = 1; // single block
     size_t shm = static_cast<size_t>(blockSize) * sizeof(double2);
     kamaBlockScanKernel<<<gridSize, blockSize, shm, stream>>>(pairs.get(), pairs.get(), nullptr, tailLen);
@@ -231,7 +221,7 @@ void KAMA::calculate(const float *input, float *output,
   kamaBuildPairsFromScKernel<<<defaultGrid(tailLen), defaultBlock(), 0, stream>>>(input, scBuf.get(), pairs.get(), period, size, first.get());
   CUDA_CHECK(cudaGetLastError());
 
-  int blockSize = cfg.blockSize;
+  int blockSize = kScanBlockSize;
   int numBlocks = (tailLen + blockSize - 1) / blockSize;
   auto blockTotals = acquireDeviceBufferAsync<double2>(numBlocks, stream);
   size_t shm = static_cast<size_t>(blockSize) * sizeof(double2);

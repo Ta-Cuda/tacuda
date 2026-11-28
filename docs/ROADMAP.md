@@ -1,12 +1,12 @@
 # TaCuda Roadmap
 
-Last reviewed: 2026-11-22 for 0.9.3.
+Last reviewed: 2026-11-29 for 0.9.4.
 This document tracks where the project stands and what ships next.
 Order inside a milestone is priority order; items move, versions don't slip silently.
 
-## Current release (0.9.3)
+## Current release (0.9.4)
 
-Release 0.9.3 corrects GPU RSI, native-library selection and cross-platform optimizer sampling.
+Release 0.9.4 fixes generated formula warnings, removes unused indicator code and documents stochastic precision at trading thresholds.
 See the [changelog](CHANGELOG.md) and [dispatch rules](BATCH_API.md).
 
 | Area | State |

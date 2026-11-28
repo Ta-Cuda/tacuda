@@ -119,22 +119,6 @@ MACDEXT::MACDEXT(int fastPeriod, int slowPeriod, int signalPeriod, MAType type)
       slowType(type == MAType::DEFAULT ? MAType::EMA : type),
       signalType(type == MAType::DEFAULT ? MAType::EMA : type) {}
 
-MACDEXT::MACDEXT(int fastPeriod, MAType fastType, int slowPeriod, MAType slowType,
-                 int signalPeriod, MAType signalType)
-    : fastPeriod(fastPeriod), slowPeriod(slowPeriod), signalPeriod(signalPeriod),
-      fastType(fastType), slowType(slowType), signalType(signalType) {
-    // TA-Lib swaps the fast/slow definitions (period AND type) when the
-    // "fast" one is actually slower.
-    if (this->fastPeriod > this->slowPeriod) {
-        int p = this->fastPeriod;
-        this->fastPeriod = this->slowPeriod;
-        this->slowPeriod = p;
-        MAType t = this->fastType;
-        this->fastType = this->slowType;
-        this->slowType = t;
-    }
-}
-
 int MACDEXT::maTypeLookback(MAType type, int period) {
     switch (type) {
     case MAType::SMA:

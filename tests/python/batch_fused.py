@@ -82,6 +82,9 @@ class Case:
         self.p.update(overrides or {})
         self.ptrs = []
         self.ins = [self.alloc(xs[COLS[n]]) for n in spec.inputs]
+        # Pageable H2D copies on the default stream can still be in flight
+        # when the nonblocking test stream starts reading these buffers.
+        self.cuda.check(self.cuda.cudaStreamSynchronize(None), "finish input uploads")
         self.outs = [self.alloc() for _ in spec.outputs]
 
     def alloc(self, values=None):

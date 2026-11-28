@@ -11,14 +11,10 @@ context. The former NATR zero-close oracle exclusion is removed in 0.9.1.
 
 ## EMA seeding and warmup (TA-Lib compatibility)
 
-- All EMA-based indicators follow TA-Lib's seeding and warmup rules:
-  - Seed: the first valid EMA is produced after `period-1` samples using a seed
-    compatible with TA-Lib. Our GPU path aligns MACD/APO/PPO via a warmup helper
-    (SMA seed for signal; EMA buffers aligned to emit NaN for indices
-    `< period-1`).
-  - Warmup: results are `NaN` for indices `[0 .. period-2]` for standalone EMA.
-    Indicators combining multiple EMAs (e.g., MACD) propagate the maximum warmup
-    among constituents.
+On finite input the first standalone EMA is the mean of `period` samples
+at zero-based index `period-1`. The preceding outputs are NaN. For a
+nonempty input shorter than the period, both SMA and EMA return success
+and a full row of NaNs.
 
 ## Indexing conventions (all TA-Lib aligned since 0.5.0)
 
@@ -32,8 +28,8 @@ context. The former NATR zero-close oracle exclusion is removed in 0.9.1.
   `3*period-2`. Directional movement (PLUS_DM/MINUS_DM) uses `period-1`.
   Period-one special cases follow their individual TA-Lib contracts.
   Subsequent values use Wilder's smoothing.
-- MACD/APO/PPO: EMAs computed with warmup NaNs; the published MACD outputs
-  are aligned to `slowPeriod-1 + signalPeriod-1` like TA-Lib.
+- For ordinary EMA MACD on finite input, both price EMAs start at the longer period's
+  lookback. All three outputs begin at `max(fastPeriod, slowPeriod)-1 + signalPeriod-1`.
   (`ct_macd_line` is a tacuda extension and exposes the raw line from
   `slowPeriod-1`.)
 - STOCH/STOCHF/STOCHRSI publish %K and %D with a **common** first valid
@@ -102,6 +98,10 @@ individual API contract; the new backend skips the NumPy-wrapper prefix.
 - Storage precision is float32 by default (`_ex` variants offer
   float16/float64). Comparisons against TA-Lib's double math use a mixed
   absolute/relative criterion: `|a-b| / max(1, |a|, |b|) <= tol`.
+- For `ct_sma_ex` and `ct_ema_ex`, F32/F32 uses the same optimized kernel
+  path as the plain API. F16/F32, F32/F64, F64/F32 and F64/F64 convert to the
+  compute type, evaluate SMA or EMA in that type and store the result in the
+  requested storage type. All five pairs use the same warm-up indices.
 - Precision paths preserve each indicator's seeds and lookbacks. Ordinary
   MACD retains its optimized implementation; MACDEXT and MAVP use the
   reference-backed CUDA formulas for the expanded MA modes and exact seed/NaN
@@ -109,8 +109,8 @@ individual API contract; the new backend skips the NumPy-wrapper prefix.
   can regress in throughput or scratch use on long rows. Precision tests use
   random walks because a linear ramp can hide a misplaced EMA seed.
 - Windowed statistics use double-precision prefix sums to minimize
-  accumulation error; CCI accumulates its window in double; MAMA and the
-  MAVP per-period EMA/KAMA state machines run fully in double.
+  accumulation error; CCI accumulates its window in double; the MAMA state
+  machine runs fully in double.
 - Ratio-of-near-zero outputs (`TRIX`, `PPO`, `BOP`, `ADOSC`) amplify
   float32 rounding without bound when their denominators cross zero; the
   corpus uses relaxed scaled tolerances there (5e-2..2e-3, see

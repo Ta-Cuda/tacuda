@@ -1,6 +1,14 @@
 Changelog
 =========
 
+0.9.4 — 2026-11-29
+------------------
+- Fixed GCC attribute warnings in the generated TA-Lib formulas. The 208 generated functions now use consistent CUDA inlining attributes in their declarations and definitions. [Issue #6](https://github.com/Ta-Cuda/tacuda/issues/6)
+- Removed unused indicator implementations and 23 ineffective environment settings. Public C signatures are unchanged. The batch guide identifies which indicators read the legacy batch layout settings.
+- Updated the bundled example to print each indicator's first computed index, up to five computed values and its last value. [Issue #2](https://github.com/Ta-Cuda/tacuda/issues/2)
+- Documented float32 rounding at STOCH, STOCHF and STOCHRSI thresholds and the double-intermediate `_ma` variants. The legacy device and batch STOCHF paths use SMA for every `dMaType` value. [Compatibility guide](https://github.com/Ta-Cuda/tacuda/blob/v0.9.4/docs/TA_LIB_COMPATIBILITY.md#float32-stochastic-oscillators)
+- Expanded SMA and EMA short-input regression coverage across five supported storage and compute type pairs. Fused-batch and graph-sweep tests now synchronize their input uploads before using a nonblocking stream.
+
 0.9.3 — 2026-11-22
 ------------------
 - GPU RSI accumulates Wilder gain and loss in double precision. This fixes a false pivot on equal closes that changed trades and the grid winner for `exp03_micro_mw`.

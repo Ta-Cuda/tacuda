@@ -277,32 +277,13 @@ void sma_calculate_impl(int period, const T* input, T* output, int size, cudaStr
 
 } // namespace
 
-// ===================== Explicit instantiations =====================
-
 namespace tacuda {
 
-// --- SMAT<float> ---
-template<>
-void SMAT<float>::calculate(const float* input, float* output, int size, cudaStream_t stream) {
-    sma_calculate_impl<float>(period, input, output, size, stream);
-}
-
-// --- SMAT<double> ---
-template<>
-void SMAT<double>::calculate(const double* input, double* output, int size, cudaStream_t stream) {
-    sma_calculate_impl<double>(period, input, output, size, stream);
-}
-
-// --- Backward-compatible SMA (float, inherits from Indicator) ---
 SMA::SMA(int period) : period(period) {}
 
 void SMA::calculate(const float* input, float* output, int size, cudaStream_t stream) noexcept(false) {
     sma_calculate_impl<float>(period, input, output, size, stream);
 }
-
-// Force template class instantiation so vtable & typeinfo are emitted
-template class SMAT<float>;
-template class SMAT<double>;
 
 namespace detail {
 

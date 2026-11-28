@@ -201,6 +201,9 @@ class Workspace:
                 cols["volume"].append(1000.0 + 500.0 * (1.0 + math.sin(0.13 * t + 2.0 * s)))
                 cols["periods"].append(float(2 + (t * 7 + s) % 29))
         self.inputs = {k: self._upload(v) for k, v in cols.items()}
+        # Finish the default-stream uploads before eager and captured calls
+        # read these buffers on the nonblocking test stream.
+        self.cuda.check(self.cuda.cudaStreamSynchronize(None), "finish input uploads")
         self.outputs = [self._alloc() for _ in range(max_outputs)]
 
     def _alloc(self):

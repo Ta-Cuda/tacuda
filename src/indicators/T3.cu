@@ -8,30 +8,8 @@
 #include <stdexcept>
 #include <utils/CudaUtils.h>
 #include <utils/DeviceBufferPool.h>
-#include <utils/TacudaConfig.h>
 
 namespace {
-
-enum class T3Algo { Auto = 0, Sequential = 1, EmaHybrid = 2 };
-
-struct T3KernelConfig {
-  int blockSize = 256;
-  int sequentialThreshold = 50000;
-  T3Algo algo = T3Algo::Auto;
-};
-
-static T3KernelConfig& getCfg() {
-  static T3KernelConfig cfg = []() {
-    auto& gcfg = tacuda::Config::instance();
-    T3KernelConfig c;
-    c.blockSize = gcfg.t3.blockSize;
-    c.sequentialThreshold = gcfg.t3.sequentialThreshold;
-    int v = gcfg.t3.algo;
-    if (v >= 0 && v <= 2) c.algo = static_cast<T3Algo>(v);
-    return c;
-  }();
-  return cfg;
-}
 
 // T3 combine kernel: output starts at 6*(period-1), aligned with TA-Lib lookback
 // For output index o = 6*p1 + idx (where p1 = period-1):

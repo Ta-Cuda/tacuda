@@ -48,7 +48,6 @@
 #include <indicators/DX.h>
 #include <indicators/PlusDI.h>
 #include <indicators/MinusDI.h>
-#include <indicators/MACD.h>
 #include <indicators/MACDEXT.h>
 #include <indicators/Stochastic.h>
 #include <indicators/StochasticFast.h>

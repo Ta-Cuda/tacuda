@@ -1,6 +1,6 @@
-# TA-Lib 0.8.3 compatibility in TaCuda 0.9.3
+# TA-Lib 0.8.3 compatibility in TaCuda 0.9.4
 
-TaCuda 0.9.3 targets **237 functions from TA-Lib 0.8.3**. The native and
+TaCuda 0.9.4 targets **237 functions from TA-Lib 0.8.3**. The native and
 Python oracle versions are pinned in `tests/requirements-reference.txt` and
 `tests/reference/talib-0.8.3.json`, against upstream commit
 [`62021c1d14ef5499505af5547384cab509adf3fc`](https://github.com/TA-Lib/ta-lib/tree/62021c1d14ef5499505af5547384cab509adf3fc).
@@ -57,6 +57,75 @@ Names with different historical definitions remain separate:
 | ASI with limit-move scaling | `asi_wilder(..., limitMove)` | Club `asi` |
 | Sample-adjusted Fisher kurtosis | `kurtosis_unbiased(..., period)` | Population `kurtosis` |
 | Selectable-MA volume oscillator | `pvo_ma(..., fastPeriod, slowPeriod, maType)` | EMA `pvo` |
+
+## Float32 stochastic oscillators
+
+The original STOCH, STOCHF and STOCHRSI entry points compute in float32:
+
+| Indicator | Entry points |
+| --- | --- |
+| STOCH | `ct_stochastic`, `ct_stochastic_d`, `ct_stochastic_batch`, `ct_stochastic_batch_d` |
+| STOCHF | `ct_stochf`, `ct_stochastic_fast_d`, `ct_stochf_batch`, `ct_stochf_batch_d` |
+| STOCHRSI | `ct_stochrsi`, `ct_stochrsi_d`, `ct_stochrsi_batch`, `ct_stochrsi_batch_d` |
+
+Window extremes, %K and the moving averages of %K and %D are float32. The
+fused STOCH batch kernel keeps the single-series arithmetic and summation
+order, so both return the same bits. STOCHRSI takes RSI from the double
+Wilder state on rows longer than 1024 bars; on shorter rows its RSI recurrence
+is float32 too. Moving these paths to double would change every output that
+existing callers get, so they stay float32. The `_ma` variants are the
+double-precision path.
+
+TA-Lib computes in double. A value that TA-Lib places exactly on a level can
+come out one float32 step to either side, and a strict comparison such as
+`%D < 50` then flips. In the 192-symbol portfolio benchmark,
+TA-Lib returned slow %D 50.00000000 on bar 6851 of symbol S181 and
+`ct_stochastic_batch_d` returned 49.99999619; the strategy made one extra trade.
+
+For agreement with TA-Lib, call the `_ma` variants with MAType 0 (SMA):
+`stochastic_ma(high, low, close, k, d, 0, d, 0)` is TA-Lib
+`STOCH(k, d, SMA, d, SMA)`, `stochf_ma(high, low, close, k, d, 0)` is
+`STOCHF(k, d, SMA)`, and `stochrsi_ma(close, period, k, d, 0)` is
+`STOCHRSI(period, k, d, SMA)`. All host, device and batch forms
+(`ct_stochastic_ma*`, `ct_stochf_ma*`, `ct_stochrsi_ma*`) run the pinned
+TA-Lib 0.8.3 formulas with double intermediates and round only the outputs.
+
+%D against TA-Lib 0.8.3 given the same float32 prices widened to double, on
+the 192 × 8192 benchmark portfolio, TaCuda 0.9.3 on an RTX 3090 Ti:
+
+| Indicator | Original: bit-exact | Original: largest difference | `_ma` SMA: bit-exact | `_ma` SMA: largest difference |
+| --- | ---: | --- | ---: | --- |
+| STOCH (5,3), (12,3), (14,3) | 58.8–58.9% | 3 ulp; one crossing of 50 at (12,3) | 100% | none |
+| STOCHF (5,3) | 62.7% | 3 ulp | 100% | none |
+| STOCHRSI (14,5,3), 8192-bar rows | 26.8% | 6.9e-4 | 93.4% | 6.9e-13, next to zero |
+| STOCHRSI (14,5,3), 1000-bar rows | 19.8% | 6.0e-4; one crossing of 80 | 94.4% | 3.6e-13, next to zero |
+
+The remaining STOCHRSI `_ma` differences are rolling-sum residuals at values
+below 1e-12, where TA-Lib's own SMA leaves residuals as well. Every value at or
+above 1 matched.
+
+Every path takes float32 prices. When TA-Lib receives the original double
+prices, the rounding of the inputs alone changes results: on the same
+portfolio, STOCH(12,3) differed by up to 34 ulp and crossed 50 seven times on
+the original path and six times on `_ma`, out of 1,569,984 values. Matching a
+double TA-Lib at thresholds therefore also needs prices that are exact in
+float32.
+
+The `_ma` forms cost more on long rows except for STOCHRSI. Host batches,
+median milliseconds including upload and download:
+
+| Call | 192 × 8192 | 4000 × 234 |
+| --- | ---: | ---: |
+| `stochastic_batch` / `stochastic_ma_batch` | 5.3 / 23.2 | 3.1 / 3.8 |
+| `stochf_batch` / `stochf_ma_batch` | 5.3 / 19.9 | 3.1 / 3.6 |
+| `stochrsi_batch` / `stochrsi_ma_batch` | 238.6 / 22.5 | 2.3 / 2.8 |
+
+`ct_stochastic_fast_d`, `ct_stochf_batch` and `ct_stochf_batch_d` accept
+`dMaType` but always smooth %D with SMA. Use `stochf_ma` for other types.
+
+Reproduce with `python benchmarks/stochastic_precision.py --timing`. It builds
+the portfolio prices in memory with the same formula as
+`benchmarks/generate_strategy_portfolio.py`.
 
 ## Numerical changes in 0.9.3
 

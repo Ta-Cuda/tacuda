@@ -285,11 +285,10 @@ DEVICE_FAMILIES: Sequence[DeviceFamily] = tuple(
                      "period"),
         DeviceFamily("beta", "Beta", ("xs", "ys"), OUT_SINGLE, PERIOD,
                      "period"),
-        DeviceFamily("mavp", "MAVP", ("values", "periods"), OUT_SINGLE,
+        DeviceFamily("mavp", "", ("values", "periods"), OUT_SINGLE,
                      (("int", "minPeriod"), ("int", "maxPeriod"),
                       ("int", "maType")),
-                     "minPeriod, maxPeriod, static_cast<tacuda::MAType>(maType)",
-                     header="MAVP.h", reference="MAVP"),
+                     reference="MAVP"),
         # --- OHLC ---
         DeviceFamily("bop", "BOP", IN_OHLC, OUT_SINGLE),
     ]

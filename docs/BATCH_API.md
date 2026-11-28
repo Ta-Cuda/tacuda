@@ -119,7 +119,7 @@ signatures are unchanged. `maxConcurrency` is ignored on this path.
 | Families | Work per thread | Automatic selection |
 |----------|-----------------|---------------------|
 | SMA, WMA, SUM, MIN, MAX, STDDEV, BBANDS | one output element, direct window in double (MIN/MAX use float comparisons) | period 1..64 |
-| STOCHASTIC | one output element, fused FASTK/SLOWK/SLOWD | K and D periods 1..64 and `(2*D-1)*K + D*D <= 1024` |
+| STOCHASTIC | one output element, fused FASTK/SLOWK/SLOWD in float32 | K and D periods 1..64 and `(2*D-1)*K + D*D <= 1024` |
 | ATR, NATR, RSI, EMA, OBV, AD, ADOSC | one series, sequential recurrence in double | `seriesLen <= 4*numSeries` |
 | MFI | one series, double flow ring and rolling totals | same shape rule; period 2..64 |
 | MACD | one series, EMA recurrences in double | same shape rule; `maType == CT_MA_EMA` |
@@ -171,6 +171,8 @@ low-variance data. MFI and AD preserve the library's non-finite contribution
 guards. NaNs cannot cross rows; direct windows can recover after a NaN leaves
 the window. STOCH preserves the shipped float arithmetic and summation order,
 so it is tolerance-compatible with TA-Lib rather than universally bit-equal.
+[Float32 stochastic oscillators](TA_LIB_COMPATIBILITY.md#float32-stochastic-oscillators)
+lists the measured differences and the `ct_stochastic_ma_batch_d` alternative.
 No universal bit-equality claim is made for TA-Lib's rolling double windows.
 MFI re-sums its stored flows if cancellation produces a negative window total.
 This removes tiny negative residuals for positive prices/volumes while retaining
@@ -548,12 +550,16 @@ var (macd2, signal2, hist2) = TacudaBatch.Macdext(rows, 12, 1, 26, 1, 9, 1);
 
 ## Relationship to `TACUDA_BATCH_COUNT`
 
-The legacy environment knobs (`TACUDA_BATCH_COUNT`, `TACUDA_SERIES_LEN`)
-reinterpret a single concatenated input inside select kernels (RSI, MACD,
-ATR, NATR, BBANDS, Stochastic, MAMA). They still work, but the explicit
-`*_batch` API is preferred: no global state, per-call concurrency control,
-works for every indicator wired into the dispatchers, and composes with
-user streams.
+The legacy layout is process-wide. Set `TACUDA_BATCH_COUNT` and
+`TACUDA_SERIES_LEN` before loading the library. Their product should equal
+the length of the concatenated input. The implementing classes are RSI, ATR,
+NATR, BBANDS and MAMA. Only RSI and BBANDS also read `TACUDA_TIME_MAJOR`.
+ATR, NATR and MAMA expect consecutive series and require an explicit row
+length for a multi-series input.
+
+The `*_batch` entry points take the dimensions, concurrency and stream as
+arguments. Use the default legacy layout when calling them so that an
+underlying indicator cannot reinterpret a row.
 
 ## Performance notes
 

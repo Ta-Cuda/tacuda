@@ -1,9 +1,9 @@
 # TaCuda — Node.js Bindings
 
-Version **0.9.3** covers the **237 TA-Lib 0.8.3 functions** with matching
+Version **0.9.4** covers the **237 TA-Lib 0.8.3 functions** with matching
 native libraries and bindings. GPU RSI uses double-precision Wilder state.
 The Python and Node.js loaders validate explicit native-library overrides.
-See the [compatibility guide](https://github.com/Ta-Cuda/tacuda/blob/v0.9.3/docs/TA_LIB_COMPATIBILITY.md).
+See the [compatibility guide](https://github.com/Ta-Cuda/tacuda/blob/v0.9.4/docs/TA_LIB_COMPATIBILITY.md).
 New streaming families are a separate API surface. Third-party formula
 licenses ship in `THIRD_PARTY_NOTICES.txt`.
 
@@ -38,8 +38,8 @@ the DLL from a matching Python wheel. With the CUDA 12 toolkit installed,
 run these commands from your npm project in PowerShell:
 
 ```powershell
-python -m pip install tacuda==0.9.3
-npm install --save-exact tacuda@0.9.3
+python -m pip install tacuda==0.9.4
+npm install --save-exact tacuda@0.9.4
 $env:Path = "$env:CUDA_PATH\bin;$env:Path"
 $env:TACUDA_LIBRARY = python -c "from importlib.util import find_spec; from pathlib import Path; print(Path(find_spec('tacuda').origin).with_name('tacuda.dll'))"
 node -e "const t=require('tacuda'); console.log(t.sma(Array.from({length:64},(_,i)=>i+1),20).at(-1))"  # 54.5
@@ -192,4 +192,4 @@ per call. Supported device batches are CUDA Graph compatible; user-stream
 calls stay asynchronous. `TACUDA_BATCH_FUSED=auto|0|1` controls automatic,
 per-series or forced fused dispatch. Period/shape limits apply, and the
 double internal arithmetic can change the last float32 bits from 0.8.
-See [batch dispatch and migration](https://github.com/Ta-Cuda/tacuda/blob/v0.9.3/docs/BATCH_API.md#fused-execution).
+See [batch dispatch and migration](https://github.com/Ta-Cuda/tacuda/blob/v0.9.4/docs/BATCH_API.md#fused-execution).

@@ -76,8 +76,6 @@ def benchmark_tacuda(data, period, iterations=50):
     out = np.full(size, np.nan, dtype=np.float32)
     in_ptr = inp.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
     out_ptr = out.ctypes.data_as(ctypes.POINTER(ctypes.c_float))
-    # Конфигурация EMA (по умолчанию: последовательный корретный путь)
-    os.environ.setdefault('TACUDA_EMA_ALGO', '0')
     for _ in range(5):
         tacuda_ema(in_ptr, out_ptr, size, period, None)
     t0 = time.perf_counter()
@@ -110,9 +108,6 @@ def main():
     # Конфигурация EMA
     cfg = {
         'TACUDA_EMA_BLOCK_SIZE': os.getenv('TACUDA_EMA_BLOCK_SIZE', 'default (256)'),
-        'TACUDA_EMA_SEQ_T': os.getenv('TACUDA_EMA_SEQ_T', 'default (10000)'),
-        'TACUDA_EMA_WARP_T': os.getenv('TACUDA_EMA_WARP_T', 'default (100000)'),
-        'TACUDA_EMA_ALGO': os.getenv('TACUDA_EMA_ALGO', 'Auto (0)')
     }
     print('Configuration:')
     for k, v in cfg.items():

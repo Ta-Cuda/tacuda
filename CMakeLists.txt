@@ -44,12 +44,10 @@ message(STATUS "CUDA architectures: ${CMAKE_CUDA_ARCHITECTURES}")
 #Explicitly list indicator sources instead of globbing
 set(INDICATOR_SOURCES
     src/indicators/ACCBANDS.cu
-    src/indicators/MACD.cu
     src/indicators/MACDEXT.cu
     src/indicators/MACDFIX.cu
     src/indicators/detail/WilderCommon.cu
     src/indicators/Momentum.cu
-    src/indicators/MAVP.cu
     src/indicators/ROC.cu
     src/indicators/ROCP.cu
     src/indicators/ROCR.cu
@@ -350,8 +348,7 @@ if (BUILD_TESTING)
     target_compile_definitions(test_basic PRIVATE TACUDA_STREAM_FAULT_INJECTION)
   endif()
 
-  # The templated C++ indicators are not exported from the shared library, so
-  # this target links its objects directly.
+  # Directly link RSIT to test its writes into a prefilled device buffer.
   add_executable(test_typed_outputs tests/internal/typed_short_outputs.cpp $<TARGET_OBJECTS:tacuda>)
   target_include_directories(test_typed_outputs PRIVATE include)
   target_link_libraries(test_typed_outputs PRIVATE GTest::gtest_main CUDA::cudart)

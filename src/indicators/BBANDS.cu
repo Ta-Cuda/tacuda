@@ -15,7 +15,7 @@
 #include <algorithm>
 #include <cstdlib>
 
-// ===== batched cfg (as in MAMA/RSI/MACD) =====
+// ===== batched cfg (as in MAMA/RSI) =====
 namespace {
 
 struct BBatchCfg {

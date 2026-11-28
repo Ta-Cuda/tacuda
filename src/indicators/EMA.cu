@@ -21,19 +21,8 @@ using AffinePairD = tacuda::detail::AffineTransform1<double>;
 
 namespace {
 
-enum class EmaAlgo {
-    Auto = 0,
-    Sequential = 1,
-    WarpOptimized = 2,
-    ParallelScan = 3,
-    Hybrid = 4
-};
-
 struct EMAKernelConfig {
     int blockSize = 256;
-    int sequentialThreshold = 10000;
-    int warpThreshold = 100000;
-    EmaAlgo algo = EmaAlgo::Auto;
 };
 
 static EMAKernelConfig& getCfg() {
@@ -41,10 +30,6 @@ static EMAKernelConfig& getCfg() {
         auto& gcfg = tacuda::Config::instance();
         EMAKernelConfig c;
         c.blockSize = gcfg.ema.blockSize;
-        c.sequentialThreshold = gcfg.ema.sequentialThreshold;
-        c.warpThreshold = gcfg.ema.warpThreshold;
-        int v = gcfg.ema.algo;
-        if (v >= 0 && v <= 4) c.algo = static_cast<EmaAlgo>(v);
         return c;
     }();
     return cfg;
@@ -180,30 +165,12 @@ void ema_calculate_impl(int period, const T* input, T* output, int size, cudaStr
 
 } // namespace
 
-// ===================== Explicit instantiations =====================
-
 namespace tacuda {
 
-// --- EMAT<float> ---
-template<>
-void EMAT<float>::calculate(const float* input, float* output, int size, cudaStream_t stream) {
-    ema_calculate_impl<float>(period, input, output, size, stream);
-}
-
-// --- EMAT<double> ---
-template<>
-void EMAT<double>::calculate(const double* input, double* output, int size, cudaStream_t stream) {
-    ema_calculate_impl<double>(period, input, output, size, stream);
-}
-
-// --- Backward-compatible EMA (float, inherits from Indicator) ---
 EMA::EMA(int period) : period(period) {}
 
 void EMA::calculate(const float* input, float* output, int size, cudaStream_t stream) noexcept(false) {
     ema_calculate_impl<float>(period, input, output, size, stream);
 }
-
-template class EMAT<float>;
-template class EMAT<double>;
 
 } // namespace tacuda

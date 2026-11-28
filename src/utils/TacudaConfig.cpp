@@ -6,8 +6,6 @@
 #include <utils/TacudaConfig.h>
 #include <cstdlib>
 #include <algorithm>
-#include <cctype>
-#include <string>
 
 namespace tacuda {
 
@@ -30,60 +28,11 @@ void Config::loadFromEnvironment() {
         if (const char* s = std::getenv(name)) return s[0] != '0';
         return defaultVal;
     };
-    auto getDType = [](const char* name, PrecisionDType defaultVal) -> PrecisionDType {
-        const char* s = std::getenv(name);
-        if (!s) return defaultVal;
-        std::string v(s);
-        std::transform(v.begin(), v.end(), v.begin(), [](unsigned char c) {
-            return static_cast<char>(std::tolower(c));
-        });
-        if (v == "f16" || v == "fp16" || v == "half") {
-            return PrecisionDType::F16;
-        }
-        if (v == "f64" || v == "fp64" || v == "double") {
-            return PrecisionDType::F64;
-        }
-        return PrecisionDType::F32;
-    };
 
-    // Global
-    defaultBlockSize = getInt("TACUDA_BLOCK_SIZE", defaultBlockSize);
-
-    // Batch (generic — individual indicators fall back to these)
+    // Batch layout of one concatenated input
     batch.count     = std::max(1, getInt("TACUDA_BATCH_COUNT", batch.count));
     batch.seriesLen = getInt("TACUDA_SERIES_LEN", batch.seriesLen);
     batch.timeMajor = getBool("TACUDA_TIME_MAJOR", batch.timeMajor);
-
-    // Thresholds
-    thresholds.sequentialLimit = getInt("TACUDA_SEQ_T", thresholds.sequentialLimit);
-    thresholds.warpLimit       = getInt("TACUDA_WARP_T", thresholds.warpLimit);
-    thresholds.prefixSumLimit  = getInt("TACUDA_PREFIX_T", thresholds.prefixSumLimit);
-
-    // Features
-    features.preferPrefixSum    = getBool("TACUDA_PREFER_PREFIX", features.preferPrefixSum);
-    features.enableWarpKernels  = getBool("TACUDA_ENABLE_WARP", features.enableWarpKernels);
-    features.useFusedStochastic = getBool("TACUDA_STOCH_USE_FUSED", features.useFusedStochastic);
-
-    // Precision
-    precision.storageDType = getDType("TACUDA_STORAGE_DTYPE", precision.storageDType);
-    precision.computeDType = getDType("TACUDA_COMPUTE_DTYPE", precision.computeDType);
-    // Guard: storage=f16 supports compute=f32 only in current implementation.
-    if (precision.storageDType == PrecisionDType::F16 && precision.computeDType != PrecisionDType::F32) {
-        precision.computeDType = PrecisionDType::F32;
-    }
-
-    // Per-indicator batch overrides (backward compatible)
-    auto loadBatch = [&](const char* countEnv, const char* lenEnv, int& c, int& l) {
-        c = std::max(1, getInt(countEnv, batch.count));
-        l = getInt(lenEnv, batch.seriesLen);
-    };
-
-    // RSI
-    {
-        int c = batch.count, l = batch.seriesLen;
-        loadBatch("TACUDA_RSI_BATCH_COUNT", "TACUDA_RSI_SERIES_LEN", c, l);
-        // Store in batch (RSI uses batch config at runtime)
-    }
 
     // SMA
     sma.blockSize             = getInt("TACUDA_SMA_BLOCK_SIZE", sma.blockSize);
@@ -99,7 +48,6 @@ void Config::loadFromEnvironment() {
     wma.blockSize             = getInt("TACUDA_WMA_BLOCK_SIZE", wma.blockSize);
     wma.smallWindowThreshold  = getInt("TACUDA_WMA_SMALL_T", wma.smallWindowThreshold);
     wma.warpWindowThreshold   = getInt("TACUDA_WMA_WARP_T", wma.warpWindowThreshold);
-    wma.gridStrideFactor      = getInt("TACUDA_WMA_GRID_FACTOR", wma.gridStrideFactor);
     wma.maxSharedBytes        = getInt("TACUDA_WMA_MAX_SHARED", wma.maxSharedBytes);
     wma.preferPrefixForLarge  = getBool("TACUDA_WMA_PREFER_PREFIX", wma.preferPrefixForLarge);
     wma.enableWarp            = getBool("TACUDA_WMA_ENABLE_WARP", wma.enableWarp);
@@ -107,24 +55,7 @@ void Config::loadFromEnvironment() {
     wma.enableVector          = getBool("TACUDA_WMA_ENABLE_VEC", wma.enableVector);
 
     // EMA
-    ema.blockSize           = getInt("TACUDA_EMA_BLOCK_SIZE", ema.blockSize);
-    ema.sequentialThreshold = getInt("TACUDA_EMA_SEQ_T", ema.sequentialThreshold);
-    ema.warpThreshold       = getInt("TACUDA_EMA_WARP_T", ema.warpThreshold);
-    ema.algo                = getInt("TACUDA_EMA_ALGO", ema.algo);
-
-    // KAMA
-    kama.sequentialThreshold = getInt("TACUDA_KAMA_SEQ_T", kama.sequentialThreshold);
-    kama.warpThreshold       = getInt("TACUDA_KAMA_WARP_T", kama.warpThreshold);
-
-    // T3
-    t3.blockSize           = getInt("TACUDA_T3_BLOCK_SIZE", t3.blockSize);
-    t3.sequentialThreshold = getInt("TACUDA_T3_SEQ_T", t3.sequentialThreshold);
-    t3.algo                = getInt("TACUDA_T3_ALGO", t3.algo);
-
-    // MAMA
-    mama.algo         = getInt("TACUDA_MAMA_ALGO", mama.algo);
-    mama.batchCount   = std::max(1, getInt("TACUDA_MAMA_BATCH_COUNT", mama.batchCount));
-    mama.seriesLength = getInt("TACUDA_MAMA_SERIES_LEN", mama.seriesLength);
+    ema.blockSize = getInt("TACUDA_EMA_BLOCK_SIZE", ema.blockSize);
 }
 
 } // namespace tacuda

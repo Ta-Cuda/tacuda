@@ -18,10 +18,7 @@
 > [compatibility guide](docs/TA_LIB_COMPATIBILITY.md) for tolerances, typed
 > outputs, MA types, numerical changes and performance limits.
 
-**Release 0.9.3** corrects GPU RSI pivots on equal closes, makes seeded strategy
-searches and Monte Carlo sampling reproducible across platforms, and improves
-Windows native-library discovery. Use matching 0.9.3 natives and bindings.
-See the [release notes and performance measurements](docs/CHANGELOG.md).
+**Release 0.9.4** fixes compiler warnings in the generated TA-Lib formulas and removes unused indicator code. The [compatibility guide](docs/TA_LIB_COMPATIBILITY.md#float32-stochastic-oscillators) documents rounding near stochastic thresholds and the available SMA smoothing variants. [Release notes](docs/CHANGELOG.md).
 
 TACUDA delivers lightning-fast technical analysis indicators powered by NVIDIA CUDA GPUs. Built for quantitative traders, researchers, and financial analysts who demand maximum performance from their computational workflows.
 
@@ -120,7 +117,7 @@ with tacuda.stream.Rsi(14) as rsi:
 
 | Component | Version | Notes |
 |-----------|---------|-------|
-| **NVIDIA GPU** | Compute ≥ 6.0 | The 0.9.3 prebuilt binaries include SM60/61/70/75/80/86/89/90; source builds can select architectures with `-DTACUDA_CUDA_ARCHITECTURES=<arch>` |
+| **NVIDIA GPU** | Compute ≥ 6.0 | The 0.9.4 prebuilt binaries include SM60/61/70/75/80/86/89/90; source builds can select architectures with `-DTACUDA_CUDA_ARCHITECTURES=<arch>` |
 | **CUDA Toolkit** | 11.x / 12.x | 12.x recommended |
 | **CMake** | ≥ 3.22 | |
 | **Compiler** | C++17 | GCC, Clang, or MSVC |
@@ -439,22 +436,20 @@ ct_device_free(d_ema);  ct_device_free(d_rsi);
 
 ### ⚙️ Exponential Moving Average Acceleration
 
-The EMA family of indicators now share a single CUDA implementation based on a
-prefix-scan formulation of the linear recurrence:
+Standalone EMA seeds its first output with the mean of the first full
+window. Later values follow this recurrence:
 
 ```
 EMA[i] = α · x[i] + (1 − α) · EMA[i − 1]
 ```
 
-Instead of iterating sequentially, we interpret each update as an affine
-transformation and compute the cumulative product of these transforms with
-`thrust::inclusive_scan`. This yields all intermediate EMA values in parallel,
-which are then re-used across EMA, DEMA, TEMA, T3, TRIX and MACD calculations.
-The shared helper keeps warm-up regions initialised to `NaN` while guaranteeing
-identical numerical outputs to the previous per-kernel loops.
+The plain float32 API and the F32/F32 precision path compose affine
+transforms with a parallel prefix scan. Other supported storage/compute
+pairs use a typed EMA kernel that evaluates the recurrence in the requested
+precision. MACD aligns its fast and slow seeds to a common lookback.
+[Precision and performance](docs/IMPLEMENTATION_NOTES.md#precision-and-performance)
 
-To reproduce the performance improvement for large smoothing periods, run the
-dedicated benchmark:
+To compare host EMA with TA-Lib across ten periods on 500,000 bars, run:
 
 ```bash
 python benchmarks/benchmark_ema_vs_talib.py
@@ -550,7 +545,7 @@ Adding a new indicator touches four places (see
 
 ## ✅ Status & TODO
 
-### ✅ Implemented as of 0.9.3
+### ✅ Implemented as of 0.9.4
 
 - [x] **All 237 functions from TA-Lib 0.8.3 implemented** (incl. MACDEXT with independent MA types and 19 element-wise vector math functions); numerical parity is verified per function by the strict differential corpus — 241/241 specs and 1928/1928 cells passed, remaining corner-case notes in [docs/IMPLEMENTATION_NOTES.md](docs/IMPLEMENTATION_NOTES.md)
 - [x] **All 61 candlestick patterns** match TA-Lib signal-for-signal (double-precision literal ports, exact-equality oracle with hand-crafted activation fixtures for the rare patterns)
