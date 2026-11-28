@@ -35,7 +35,7 @@ Implementation semantics (EMA seeding, warmup NaNs, indexing conventions) are do
 
 ---
 
-[0.9.3 release workflow](https://github.com/Ta-Cuda/tacuda/actions/runs/44982953955) and [GPU and package verification](docs/validation/2026-11-22/tag-validation.json).
+[0.9.4 release workflow](https://github.com/Ta-Cuda/tacuda/actions/runs/46195325755) and [GPU and package verification](docs/validation/2026-11-29/tag-validation.json).
 
 ## Fused batches in 0.9.0
 

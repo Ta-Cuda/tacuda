@@ -1,0 +1,236 @@
+{
+  "version": "0.9.4",
+  "date": "2026-11-29",
+  "source": "b29dcb75adfdaff59e535142eb152a1d739ff330",
+  "tag_object": "42ac7ce9be3b1e3a92d28c2d894e6d7514107f80",
+  "dry_run": 46192972696,
+  "tag_run": 46195325755,
+  "packages": {
+    "tacuda-0.9.4-py3-none-manylinux_2_35_x86_64.whl": "986393e8176d7c253af351e6f1926823f25b9810405dda3067776e9e7dc7d9bb",
+    "tacuda-0.9.4-py3-none-win_amd64.whl": "a9580c6f1818c339f5cc969e01ff68db563b8658cacef927dc9fce86e74666b9",
+    "tacuda-0.9.4.tar.gz": "fd94d5d245a5f759db9783298ce2a7b6c1f5fef027d04774aff330a1b1a4b4b4",
+    "tacuda-0.9.4.tgz": "286272c124d86ac16e1b96d21f22d6315ecb3e9c946e91bfbe30664d07757b50",
+    "Tacuda.0.9.4.nupkg": "e245309654f5bfc26ff79bce605812bf1331e38a46fe1403072121b326d461fe"
+  },
+  "natives": {
+    "tacuda.dll": {
+      "sha256": "e5165cbaf4db662f65b7e6c17dcb111f7574f7a3619e65735f46d615cd95c252",
+      "size": 111275520
+    },
+    "libtacuda.so": {
+      "sha256": "69d29b97920029e228c4833c88d748794d0a5af5e369034043c2f4b6158b3bc6",
+      "size": 112971800
+    }
+  },
+  "registries": {
+    "github_release": "https://github.com/Ta-Cuda/tacuda/releases/tag/v0.9.4",
+    "pypi": "https://pypi.org/project/tacuda/0.9.4/",
+    "npm": "https://www.npmjs.com/package/tacuda/v/0.9.4",
+    "nuget": "https://www.nuget.org/packages/Tacuda/0.9.4"
+  },
+  "linux_tag_ctest": {
+    "total": 557,
+    "passed": 555,
+    "skipped": [
+      "ScratchCapture.MissingPoolsReturnUnsupportedWithoutRuntimeError",
+      "Backends.TalibMatchesReference"
+    ]
+  },
+  "oracle": {
+    "reference": "TA-Lib 0.8.3",
+    "differential_cells": 1928,
+    "streaming_cells": 839
+  },
+  "platforms": {
+    "linux": "Ubuntu 24.04, GeForce RTX 3090 Ti",
+    "windows": "Windows Server 2022, GeForce GT 1030"
+  },
+  "installed_packages": {
+    "46192972696/linux": {
+      "checks": {
+        "venv": 0,
+        "wheel-install": 0,
+        "wheel-gpu-smoke": 0,
+        "npm-install": 0,
+        "npm-gpu-smoke": 0,
+        "nuget-gpu-smoke": 0,
+        "wheel-typed": 0,
+        "sma-ema-warmup": 0,
+        "installed-python-pipeline": 0,
+        "installed-node-pipeline": 0,
+        "npm-typed": 0,
+        "nuget-typed": 0,
+        "production-exports": 0,
+        "fused-packaged-native": 0,
+        "scan-packaged-native": 0,
+        "corpus-packaged-native": 0,
+        "streaming-packaged-native": 0,
+        "batch-corpus-packaged-native": 0,
+        "extra-corpus-packaged-native": 0,
+        "new-corpus-packaged-native": 0,
+        "new-batch-packaged-native": 0,
+        "indicator_nan_contract": 0,
+        "batch_rows": 0,
+        "batch_short": 0,
+        "hilbert_libm_fma": 0
+      },
+      "native_sha256": "f22d47d470bc1c5733bfeee6f097ff98c50f56054262d6c1e51e42377dfd283d"
+    },
+    "46192972696/windows": {
+      "checks": {
+        "venv": 0,
+        "wheel-install": 0,
+        "wheel-gpu-smoke": 0,
+        "npm-install": 0,
+        "npm-gpu-smoke": 0,
+        "nuget-gpu-smoke": 0,
+        "wheel-typed": 0,
+        "sma-ema-warmup": 0,
+        "installed-python-pipeline": 0,
+        "installed-node-pipeline": 0,
+        "npm-typed": 0,
+        "nuget-typed": 0,
+        "production-exports": 0,
+        "fused-packaged-native": 0,
+        "scan-packaged-native": 0,
+        "corpus-packaged-native": 0,
+        "streaming-packaged-native": 0,
+        "batch-corpus-packaged-native": 0,
+        "extra-corpus-packaged-native": 0,
+        "new-corpus-packaged-native": 0,
+        "new-batch-packaged-native": 0,
+        "indicator_nan_contract": 0,
+        "batch_rows": 0,
+        "batch_short": 0,
+        "hilbert_libm_fma": 0
+      },
+      "native_sha256": "9e25b1218a57fd2eced18d6562a53c3d187de405953c07b70ad69246fdc4dac7"
+    },
+    "46195325755/linux": {
+      "checks": {
+        "venv": 0,
+        "wheel-install": 0,
+        "wheel-gpu-smoke": 0,
+        "npm-install": 0,
+        "npm-gpu-smoke": 0,
+        "nuget-gpu-smoke": 0,
+        "wheel-typed": 0,
+        "sma-ema-warmup": 0,
+        "installed-python-pipeline": 0,
+        "installed-node-pipeline": 0,
+        "npm-typed": 0,
+        "nuget-typed": 0,
+        "production-exports": 0,
+        "fused-packaged-native": 0,
+        "scan-packaged-native": 0,
+        "corpus-packaged-native": 0,
+        "streaming-packaged-native": 0,
+        "batch-corpus-packaged-native": 0,
+        "extra-corpus-packaged-native": 0,
+        "new-corpus-packaged-native": 0,
+        "new-batch-packaged-native": 0,
+        "indicator_nan_contract": 0,
+        "batch_rows": 0,
+        "batch_short": 0,
+        "hilbert_libm_fma": 0
+      },
+      "native_sha256": "69d29b97920029e228c4833c88d748794d0a5af5e369034043c2f4b6158b3bc6"
+    },
+    "46195325755/windows": {
+      "checks": {
+        "venv": 0,
+        "wheel-install": 0,
+        "wheel-gpu-smoke": 0,
+        "npm-install": 0,
+        "npm-gpu-smoke": 0,
+        "nuget-gpu-smoke": 0,
+        "wheel-typed": 0,
+        "sma-ema-warmup": 0,
+        "installed-python-pipeline": 0,
+        "installed-node-pipeline": 0,
+        "npm-typed": 0,
+        "nuget-typed": 0,
+        "production-exports": 0,
+        "fused-packaged-native": 0,
+        "scan-packaged-native": 0,
+        "corpus-packaged-native": 0,
+        "streaming-packaged-native": 0,
+        "batch-corpus-packaged-native": 0,
+        "extra-corpus-packaged-native": 0,
+        "new-corpus-packaged-native": 0,
+        "new-batch-packaged-native": 0,
+        "indicator_nan_contract": 0,
+        "batch_rows": 0,
+        "batch_short": 0,
+        "hilbert_libm_fma": 0
+      },
+      "native_sha256": "e5165cbaf4db662f65b7e6c17dcb111f7574f7a3619e65735f46d615cd95c252"
+    }
+  },
+  "supplemental_checks": {
+    "46192972696": {
+      "linux_build_log": {
+        "job": "https://github.com/Ta-Cuda/tacuda/actions/runs/46192972696/job/141127779174",
+        "warning_count": 0,
+        "gcc_attribute_warning_count": 0,
+        "lines": 982
+      },
+      "separate_optimizer_reference_test": "passed with native TA-Lib 0.8.3",
+      "example_first_valid_indices": {
+        "SMA(14)": 13,
+        "Momentum(10)": 10,
+        "MACD line(12,26)": 25,
+        "RSI(14)": 14
+      }
+    },
+    "46195325755": {
+      "linux_build_log": {
+        "job": "https://github.com/Ta-Cuda/tacuda/actions/runs/46195325755/job/141135150696",
+        "warning_count": 0,
+        "gcc_attribute_warning_count": 0,
+        "lines": 980
+      },
+      "separate_optimizer_reference_test": "passed with native TA-Lib 0.8.3",
+      "example_first_valid_indices": {
+        "SMA(14)": 13,
+        "Momentum(10)": 10,
+        "MACD line(12,26)": 25,
+        "RSI(14)": 14
+      }
+    }
+  },
+  "public_downloads": {
+    "python_and_github_sha256": {
+      "tacuda-0.9.4-py3-none-manylinux_2_35_x86_64.whl": "986393e8176d7c253af351e6f1926823f25b9810405dda3067776e9e7dc7d9bb",
+      "tacuda-0.9.4-py3-none-win_amd64.whl": "a9580c6f1818c339f5cc969e01ff68db563b8658cacef927dc9fce86e74666b9",
+      "tacuda-0.9.4.tar.gz": "fd94d5d245a5f759db9783298ce2a7b6c1f5fef027d04774aff330a1b1a4b4b4",
+      "tacuda.dll": "e5165cbaf4db662f65b7e6c17dcb111f7574f7a3619e65735f46d615cd95c252",
+      "libtacuda.so": "69d29b97920029e228c4833c88d748794d0a5af5e369034043c2f4b6158b3bc6"
+    },
+    "nuget_unsigned_payload_entries_compared": 13,
+    "npm_integrity_verified": true
+  },
+  "publication": {
+    "attempt": 2,
+    "jobs": {
+      "publish": "https://github.com/Ta-Cuda/tacuda/actions/runs/46195325755/job/141146403260",
+      "github-release": "https://github.com/Ta-Cuda/tacuda/actions/runs/46195325755/job/141146619807"
+    }
+  },
+  "website": {
+    "url": "https://tacuda.com/",
+    "matched_files": 99,
+    "html_pages": 98,
+    "browser_viewports_px": [
+      390,
+      1440
+    ],
+    "browser_paths": [
+      "/",
+      "/benchmark.html",
+      "/experiments.html",
+      "/experiments/exp01_channel_breakout.html",
+      "/optimizer.html"
+    ]
+  }
+}
